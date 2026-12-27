@@ -1,4 +1,4 @@
-:HL["/Healtest-ai/_next/static/css/96407be3b40f6710.css","style"]
+:HL["/Healtest-ai/_next/static/css/7f43dc5bc66ddf1e.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"PU3SAVhwFij1sePXIkzwb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"CfP69e3hxOAPEl_BeZ2LX","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
