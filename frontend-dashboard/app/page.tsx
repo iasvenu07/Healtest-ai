@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import examples from "./samples.json";
 import {
   Activity,
@@ -346,11 +346,10 @@ export default function Page() {
   async function refreshPlan() {
     user(await api("billing/refresh", {}));
   }
+  // Reuse the listener when posting so the current tab never reloads itself.
+  const sessionChannel = useRef<BroadcastChannel | null>(null);
   function notifyTabs() {
-    if (!("BroadcastChannel" in window)) return;
-    const channel = new BroadcastChannel("healtest-session");
-    channel.postMessage("changed");
-    channel.close();
+    sessionChannel.current?.postMessage("changed");
   }
   useEffect(() => {
     H(Date.now());
@@ -364,6 +363,7 @@ export default function Page() {
       !pagesDemo && "BroadcastChannel" in window
         ? new BroadcastChannel("healtest-session")
         : null;
+    sessionChannel.current = channel;
     if (channel) channel.onmessage = () => location.reload();
     if (!pagesDemo)
       attempt(async () => {
@@ -372,6 +372,7 @@ export default function Page() {
     const id = setInterval(() => H(Date.now()), 30000);
     return () => {
       clearInterval(id);
+      sessionChannel.current = null;
       channel?.close();
     };
   }, []);

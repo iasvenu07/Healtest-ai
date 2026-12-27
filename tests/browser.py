@@ -3,7 +3,8 @@ from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
-    p = b.new_page()
+    context = b.new_context()
+    p = context.new_page()
     p.set_default_timeout(50000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
@@ -21,6 +22,7 @@ with sync_playwright() as pw:
         p.locator("input[name=email]").fill(email)
         p.locator("input[name=password]").fill(password)
 
+    opened = p.evaluate("performance.timeOrigin")
     fill()
     click("Create account")
     p.locator(".overlay").wait_for(state="hidden")
@@ -37,11 +39,13 @@ with sync_playwright() as pw:
     expect(second.locator("tbody tr")).to_have_count(2, timeout=15000)
     second.get_by_text("Test runs", exact=True).first.click()
     expect(second.locator("tbody tr")).to_have_count(2, timeout=15000)
+    assert p.evaluate("performance.timeOrigin") == opened
     click("Settings")
     click("Sign out")
     expect(second.locator("input[name=email]")).to_be_visible(timeout=15000)
     second.close()
     p.locator("input[name=email]").wait_for()
+    opened = p.evaluate("performance.timeOrigin")
     fill()
     click("Sign in")
     p.locator(".overlay").wait_for(state="hidden")
@@ -63,12 +67,38 @@ with sync_playwright() as pw:
     p.locator(".range select").select_option("30")
     p.set_viewport_size({"width": 390, "height": 844})
     assert p.evaluate("document.documentElement.scrollWidth") <= 390
+    assert p.evaluate("performance.timeOrigin") == opened
+    # Simulate the server's subscription responses, without opening Checkout.
+    profile = context.request.get(base.rstrip("/") + "/api/runs").json()["account"]
+    statuses = ["active", "canceled"]
+
+    def simulate_refresh(route):
+        assert route.request.method == "POST"
+        status = statuses.pop(0)
+        route.fulfill(
+            json={
+                **profile,
+                "billing": True,
+                "customer": True,
+                "status": status,
+                "pro": status == "active",
+            }
+        )
+
+    p.route("**/api/billing/refresh", simulate_refresh)
+    p.set_viewport_size({"width": 1280, "height": 844})
+    p.goto(base.rstrip("/") + "/?billing=return")
+    expect(p.get_by_text("Pro plan", exact=True)).to_be_visible(timeout=15000)
+    click("Refresh plan")
+    expect(p.get_by_text("Free plan", exact=True)).to_be_visible()
+    assert statuses == []
+    click("Overview")
     p.context.clear_cookies()
     click("User authentication")
     expect(p.get_by_text("Sign in to HealTest AI", exact=True)).to_be_visible()
     expect(p.locator("input[name=email]")).to_be_focused()
     assert not errors, errors
     print(
-        "Browser account, checkout, healing, search, mobile overview and Excel download passed"
+        "Browser sign-in, cross-tab logout, checkout, healing, search, mobile, Excel, simulated plan refresh and session expiry passed"
     )
     b.close()
