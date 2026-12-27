@@ -567,7 +567,7 @@ export default function Page() {
                 </p>
               </div>
               <a
-                href="https://github.com/iasvenu07/healtest-ai#quick-start"
+                href="https://github.com/iasvenu07/Healtest-ai#quick-start"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -938,7 +938,7 @@ export default function Page() {
                 </p>
                 <a
                   className="primary"
-                  href="https://github.com/iasvenu07/healtest-ai#quick-start"
+                  href="https://github.com/iasvenu07/Healtest-ai#quick-start"
                   target="_blank"
                   rel="noreferrer"
                 >

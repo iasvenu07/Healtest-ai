@@ -21,7 +21,7 @@ class Handler(SimpleHTTPRequestHandler):
 def check():
     assert (EXPORT / "index.html").is_file(), "Build the Pages export first"
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "healtest-ai").symlink_to(EXPORT, target_is_directory=True)
+        (Path(tmp) / "Healtest-ai").symlink_to(EXPORT, target_is_directory=True)
         with ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(Handler, directory=tmp)
         ) as server:
@@ -46,7 +46,7 @@ def check():
                     "response",
                     lambda res: errors.append(res.url) if res.status >= 400 else None,
                 )
-                page.goto(f"http://127.0.0.1:{server.server_port}/healtest-ai/")
+                page.goto(f"http://127.0.0.1:{server.server_port}/Healtest-ai/")
                 expect(page.get_by_text("Interactive preview")).to_be_visible()
                 expect(page.locator("tbody tr")).to_have_count(5)
                 if os.getenv("CAPTURE_PREVIEW"):
@@ -70,7 +70,7 @@ def check():
                 assert not errors, errors
                 browser.close()
             server.shutdown()
-    print("Pages preview passed at /healtest-ai/ with no API calls.")
+    print("Pages preview passed at /Healtest-ai/ with no API calls.")
 
 
 if __name__ == "__main__":

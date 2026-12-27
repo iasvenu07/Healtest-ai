@@ -11,7 +11,7 @@ No backend secrets belong in Pages settings or JavaScript. The preview remains i
 From the project root with the dependencies installed, run the commands below. The browser check serves the export on a temporary loopback port under the repository path.
 
 ```sh
-NEXT_PUBLIC_PAGES_DEMO=true PAGES_BASE_PATH=/healtest-ai npm --prefix frontend-dashboard run build
+NEXT_PUBLIC_PAGES_DEMO=true PAGES_BASE_PATH=/Healtest-ai npm --prefix frontend-dashboard run build
 .venv/bin/python tests/pages.py
 ```
 

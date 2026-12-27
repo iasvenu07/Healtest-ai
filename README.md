@@ -2,7 +2,7 @@
 
 Generate browser regression tests, recover changed locators and review the evidence in one workspace.
 
-[Interactive demo](https://iasvenu07.github.io/healtest-ai/) · [Architecture](docs/ARCHITECTURE.md) · [Setup and operations](docs/OPERATIONS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Verification](VERIFICATION.md)
+[Interactive demo](https://iasvenu07.github.io/Healtest-ai/) · [Architecture](docs/ARCHITECTURE.md) · [Setup and operations](docs/OPERATIONS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Verification](VERIFICATION.md)
 
 ## The problem and the solution
 
@@ -29,8 +29,8 @@ The GitHub Pages site is an interactive preview with sample data. Explore charts
 Requires Python 3.12, Node.js 24 and Chromium. The default browser path is `/usr/bin/chromium`. Set `CHROMIUM` to use another executable.
 
 ```sh
-git clone https://github.com/iasvenu07/healtest-ai.git
-cd healtest-ai
+git clone https://github.com/iasvenu07/Healtest-ai.git
+cd Healtest-ai
 python3 -m venv .venv
 .venv/bin/pip install -r backend-ai/requirements.txt
 npm --prefix frontend-dashboard ci

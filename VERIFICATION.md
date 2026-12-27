@@ -11,7 +11,7 @@ The local dashboard and FastAPI documentation endpoint returned HTTP 200 after r
 
 ## Pages preview
 
-The static Next.js build passed locally with the project path `/healtest-ai/`. Chromium loaded the sample dashboard, approved and rejected example changes, reset the queue and opened the setup guide. At 390 pixels wide, the overview fit the viewport. No backend requests or failed assets were observed in that flow. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
+The static Next.js build passed locally with the project path `/Healtest-ai/`. Chromium loaded the sample dashboard, approved and rejected example changes, reset the queue and opened the setup guide. At 390 pixels wide, the overview fit the viewport. No backend requests or failed assets were observed in that flow. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
 
 ## Corrections
 
