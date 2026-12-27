@@ -13,12 +13,18 @@ The local dashboard and FastAPI documentation endpoint returned HTTP 200 after r
 
 The static Next.js build passed locally with the project path `/Healtest-ai/`. Chromium loaded the sample dashboard, approved and rejected example changes, reset the queue and opened the setup guide. At 390 pixels wide, the overview fit the viewport. No backend requests or failed assets were observed in that flow. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
 
+The [published site](https://iasvenu07.github.io/Healtest-ai/) returned HTTP 200. Its HTML and eight referenced JavaScript and CSS assets matched the tested export byte for byte. GitHub Pages serves the root of the `gh-pages` branch.
+
+## GitHub checks
+
+The [first Verify run](https://github.com/iasvenu07/Healtest-ai/actions/runs/52059685090) passed the backend suite with Redis, the production dashboard build and the Java package and smoke harness.
+
 ## Corrections
 
 Failed generated baselines now regenerate before retry so a partial scenario cannot silently pass. Redis connection failures fall back to matching. The dashboard API proxy timeout is five minutes to accommodate longer workflows. Direct Python dependency versions match the verified environment.
 
 ## Boundaries
 
-OpenAI structured responses and Stripe provider calls were simulated. Stripe signature validation used a locally signed event. No live model calls, real staging site, payment, renewal, or actual Java Selenium browser session was verified. Maven packaging was not verified. The complete Docker stack was not started because the PostgreSQL image exceeded available storage during extraction. A separate PostgreSQL runtime and a real Redis container were used instead.
+OpenAI structured responses and Stripe provider calls were simulated. Stripe signature validation used a locally signed event. No live model calls, real staging site, payment, renewal, or actual Java Selenium browser session was verified. The GitHub Verify workflow subsequently passed Maven packaging and the simulated Java smoke test. The complete Docker stack was not started because the PostgreSQL image exceeded available storage during extraction. A separate PostgreSQL runtime and a real Redis container were used instead.
 
 Before deployment, verify with approved staging data, Stripe test mode and a real WebDriver, build the full Compose stack on a larger host, and address the operational safeguards in README.md. The browser tests create synthetic local QA accounts. The source archive excludes databases, tokens and local configuration.

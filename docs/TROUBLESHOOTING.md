@@ -3,7 +3,7 @@
 | Symptom | Check | Solution |
 | --- | --- | --- |
 | Pages shows sample data | Look for the Interactive preview banner | Use the full application setup for execution and accounts |
-| Pages is missing or assets fail | Check the Pages workflow and repository Pages source | Select GitHub Actions as the source and use the repository base path |
+| Pages is missing or assets fail | Check the Pages workflow and repository Pages source | Check that the source is gh-pages at / (root) and the base path is /Healtest-ai. See [deployment](DEPLOYMENT.md) for the alternate Actions setup |
 | Dashboard cannot reach API | Open the local API docs and inspect process output | Start both services with `./start.sh`; API defaults to port 8100 |
 | Browser executable missing | Inspect `CHROMIUM` and installed Chromium path | Install Chromium or set the executable path before startup |
 | Host rejected | Compare URL host with `STAGING_HOSTS` | Allow the exact HTTPS staging host and required asset hosts |

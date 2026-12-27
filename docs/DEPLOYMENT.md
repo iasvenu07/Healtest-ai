@@ -2,7 +2,15 @@
 
 ## GitHub Pages
 
-The `Pages` workflow exports Next.js with `NEXT_PUBLIC_PAGES_DEMO=true` and a base path derived from the repository name. It uploads only the static `out` directory. Set repository Settings → Pages → Source to GitHub Actions. Pushes to main and manual workflow dispatches publish the preview.
+The `Pages` workflow exports Next.js with `NEXT_PUBLIC_PAGES_DEMO=true` and a base path derived from the repository name. It uploads only the static `out` directory. The default publishing source is **Deploy from a branch → gh-pages → / (root)** in Settings → Pages. The branch contains only the static export and a `.nojekyll` marker. GitHub serves the site at [the project URL](https://iasvenu07.github.io/Healtest-ai/).
+
+Pushes to `main` build an artifact for review. To update the branch after verifying the preview, publish the export from a clean working tree with your own GitHub credentials. The following command uses the existing origin, updates only `gh-pages` and preserves its history.
+
+```sh
+npx --yes gh-pages@6.3.0 --dist frontend-dashboard/out --branch gh-pages --nojekyll
+```
+
+For automatic deployment instead, change the Pages source to **GitHub Actions**, create the repository variable `PAGES_USE_ACTIONS` with the value `true`, and run **Actions → Pages → Run workflow**. Subsequent pushes to `main` then deploy through Actions.
 
 No backend secrets belong in Pages settings or JavaScript. The preview remains independent of customer databases. Its sample repair decisions reset on reload.
 
@@ -27,4 +35,4 @@ Back up PostgreSQL before upgrades. Verify account isolation, the built-in check
 
 ## Maintenance
 
-Pull reviewed changes, install dependencies from the lockfile, run verification and rebuild the application. Review CI failures before merging. Pages publishes from main. Secrets and database backups stay outside Git history. The current dependency versions reflect the verified workspace and must resolve in the deployment package registries.
+Pull reviewed changes, install dependencies from the lockfile, run verification and rebuild the application. Review CI failures before merging. Verify the published URL after updating the Pages branch. Secrets and database backups stay outside Git history. The current dependency versions reflect the verified workspace and must resolve in the deployment package registries.
