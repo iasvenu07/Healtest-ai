@@ -1,7 +1,11 @@
 import os, json, base64
 from typing import Literal
 from pydantic import BaseModel, Field
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import (
+    sync_playwright,
+    TimeoutError as BrowserTimeout,
+    Error as BrowserError,
+)
 from urllib.parse import urlsplit
 import redis, hashlib
 from contextlib import suppress
@@ -214,14 +218,13 @@ def stages(page, d, replay, demo, multi):
         ):
             raise ValueError(f"Invalid plan on stage {n+1}. Refine the scenario.")
         before = page.url
-        previous = (
-            page.evaluate(
-                "()=>({url:location.href,text:document.body.innerText,html:document.body.innerHTML})"
-            )
-            if not final
-            else None
-        )
-        for s in steps:
+        for index, s in enumerate(steps):
+            # Earlier actions can update validation messages. Only changes
+            # following the final navigation action signal a new stage.
+            if not final and index == len(steps) - 1:
+                previous = page.evaluate(
+                    "()=>({url:location.href,text:document.body.innerText,html:document.body.innerHTML})"
+                )
             step = dict(**s.model_dump(), base=live[s.index], stage=n + 1, page=before)
             d["steps"].append(step)
             yield step
@@ -233,16 +236,24 @@ def stages(page, d, replay, demo, multi):
             )
 
 
+def record_failure(page, d, log, message):
+    log["status"] = d["status"] = "Failed"
+    log["error"] = message[:300]
+    # A closed or unresponsive document should not discard the run history.
+    with suppress(BrowserError):
+        d["image"] = base64.b64encode(
+            page.screenshot(mask=[page.locator("input,textarea")])
+        ).decode()
+
+
 def execute(data, replay=False, project="default"):
     demo = data["url"] == DEMO
 
+    hosts = {host.strip() for host in os.getenv("STAGING_HOSTS", "").split(",")}
+
     def allowed(url):
         u = urlsplit(url)
-        return (
-            u.scheme == "https"
-            and u.netloc in os.getenv("STAGING_HOSTS", "").split(",")
-            and bool(u.hostname)
-        )
+        return u.scheme == "https" and u.netloc in hosts and bool(u.hostname)
 
     if not demo and not allowed(data["url"]):
         raise ValueError("Configure STAGING_HOSTS for this HTTPS host.")
@@ -272,7 +283,26 @@ def execute(data, replay=False, project="default"):
             page.set_content(fixture(replay))
         else:
             page.goto(d["url"], timeout=15000)
-        for i, s in enumerate(stages(page, d, replay, demo, multi)):
+        planned = stages(page, d, replay, demo, multi)
+        while True:
+            try:
+                s = next(planned)
+            except StopIteration:
+                break
+            except BrowserTimeout:
+                stage = d["logs"][-1]["stage"] + 1 if d["logs"] else 1
+                log = dict(
+                    stage=stage, page=page.url, action="wait for page", selector=""
+                )
+                d["logs"].append(log)
+                record_failure(
+                    page,
+                    d,
+                    log,
+                    f"Stage {stage} did not load in time. Check the previous action and the expected page.",
+                )
+                break
+            i = len(d["logs"])
             old = s["base"]["selector"]
             log = dict(
                 stage=s["stage"],
@@ -318,11 +348,7 @@ def execute(data, replay=False, project="default"):
                     log["status"] = d["status"] = "Healed"
                     log["selector"] = fix["selector"]
             except Exception as exc:
-                log["status"] = d["status"] = "Failed"
-                log["error"] = str(exc)[:300]
-                d["image"] = base64.b64encode(
-                    page.screenshot(mask=[page.locator("input,textarea")])
-                ).decode()
+                record_failure(page, d, log, str(exc))
                 break
         b.close()
     return d

@@ -11,7 +11,7 @@ The local dashboard and FastAPI documentation endpoint returned HTTP 200 after r
 
 ## Pages preview
 
-The static Next.js build passed locally with the project path `/Healtest-ai/`. Signed-out Chromium approved and rejected example changes and reset the queue. At 842 × 732 it displayed the five checkout steps, the cart assertion failure and the login repair. The test reopened all eight Excel downloads with openpyxl and checked suite names, results and durations. At 390 pixels wide the dialog and page fit the viewport. The browser stayed on the dashboard with no third-party or backend requests. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
+The static Next.js build passed locally with the project path `/Healtest-ai/`. Signed-out Chromium approved and rejected example changes and reset the queue. At 842 × 732 it displayed the five checkout steps, the cart assertion failure and the login repair. The test reopened all eight Excel downloads with openpyxl and checked suite names, results and durations. The overview fit ten viewport widths between 320 and 1280 pixels. The run dialog fit a 390-pixel viewport and retained focus when pressing Tab and Shift+Tab. The browser stayed on the dashboard with no third-party or backend requests. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
 
 The [published site](https://iasvenu07.github.io/Healtest-ai/) returned HTTP 200. GitHub Pages serves the root of the `gh-pages` branch.
 
@@ -21,7 +21,7 @@ The [first Verify run](https://github.com/iasvenu07/Healtest-ai/actions/runs/520
 
 ## Corrections
 
-Failed generated baselines now regenerate before retry so a partial scenario cannot silently pass. Redis connection failures fall back to matching. The dashboard API proxy timeout is five minutes to accommodate longer workflows. Direct Python dependency versions match the verified environment.
+Failed generated baselines regenerate before retry so a partial scenario cannot silently pass. A stalled transition records the expected stage in the dashboard and workbook. A regression test stops the checkout before the catalog loads and verifies recovery through the fourth stage. Billing tests cover a direct plan refresh, a lost connection to Stripe and customer isolation using simulated provider responses. Redis connection failures fall back to matching. The dashboard API proxy timeout is five minutes to accommodate longer workflows. Direct Python dependency versions match the verified environment.
 
 ## Boundaries
 

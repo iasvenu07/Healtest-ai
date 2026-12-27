@@ -78,11 +78,11 @@ For custom staging sites configure OPENAI_API_KEY and STAGING_HOSTS. Write up to
     Fill in London as the city and submit the sandbox order.
     Verify the heading contains Order confirmed.
 
-Each instruction is planned after the previous one executes in the same tab and browser context. The final stage must include a visible or text assertion. Replays expect the same stage URLs. Dynamic order IDs, redirects, pop-ups, cross-origin frames, CAPTCHAs and MFA may require a custom runner. Never use production checkout or real login details.
+Each instruction is planned after the previous one executes in the same tab and browser context. If a transition times out, open the failed run or its Excel report and look for **wait for page**. Inspect the previous action, correct the scenario if needed and retry. Retrying a failed generation plans the scenario again from the start. The final stage must include a visible or text assertion. Replays expect the same stage URLs. Dynamic order IDs, redirects, pop-ups, cross-origin frames, CAPTCHAs and MFA may require a custom runner. Never use production checkout or real login details.
 
 ## Customer workspaces
 
-Each account owns its runs, review queue, exports and usage. The shared sample workspace is illustrative. Earlier unowned records remain in the original runs table, inaccessible through customer endpoints. No customer automatically inherits earlier data. New records use customer_runs. There is no team sharing. The host allowlist and model credentials belong to the server operator and apply across accounts. Keep registration restricted to trusted testers.
+Each account owns its runs, review queue, exports and usage. The shared sample workspace is illustrative. Earlier unowned records remain in the original runs table, inaccessible through customer endpoints. No customer automatically inherits earlier data. New records use customer_runs. There is no team sharing. The host allowlist and model credentials belong to the server operator and apply across accounts. Keep registration restricted to trusted testers. Signing in or out reloads other dashboard tabs in browsers with BroadcastChannel support. Each browser profile shares its session cookie across tabs. Use separate profiles for simultaneous customers.
 
 ## Stripe subscriptions
 
@@ -91,14 +91,14 @@ Billing is opt-in. When unconfigured, no payments or monthly limits apply. Confi
 1. Create a recurring price in Stripe. Enable the Stripe customer portal with your desired cancellation and payment settings.
 2. Set APP_URL to the dashboard origin, STRIPE_SECRET_KEY to the server key and STRIPE_PRICE_ID to the recurring price ID. Use HTTPS in hosted environments.
 3. Send checkout.session.completed and customer.subscription.created, updated and deleted events to the public dashboard path /api/billing/webhook. For local testing use `stripe listen --forward-to http://localhost:3000/api/billing/webhook`. Set STRIPE_WEBHOOK_SECRET to that endpoint's signing secret.
-4. Restart the app. Use Settings to upgrade through hosted Checkout and manage subscriptions through the portal. Refresh the plan after webhook delivery. Only a verified event followed by a Stripe status lookup, or a direct server-side status lookup during checkout, can grant Pro.
+4. Restart the app. Use Settings to upgrade through hosted Checkout and manage subscriptions through the portal. After a successful Checkout return the dashboard requests an updated plan from Stripe through the server. Use **Settings → Refresh plan** if a webhook is delayed. The server looks up the signed-in account’s stored customer ID and checks the configured price. A return URL alone cannot grant Pro. If Stripe is unavailable, the last confirmed plan stays in effect. Keep webhooks enabled for renewals and cancellations.
 5. FREE_MONTHLY_RUNS defaults to 30 attempts per UTC calendar month. Generation and replay attempts count, including failures. Standalone SDK lookups are separate. Active and trialing subscriptions for the configured price remove the cap. Cancellation at period end retains access while Stripe reports active.
 
 Before accepting real payments, validate checkout, renewals, payment failures, cancellation and webhook delivery in Stripe test mode. GitHub PR automation and scheduled CI remain outside this version.
 
 ## Repeating the verification
 
-- Start the dashboard as described above. Run `.venv/bin/python tests/browser.py` on a disposable local instance without a signup invitation. It creates a synthetic account and two runs, exercises the four-page demo and opens the downloaded workbook.
+- Start the dashboard as described above. Run `.venv/bin/python tests/browser.py` on a disposable local instance without a signup invitation. It creates a synthetic account and two runs, exercises the four-page demo, tests sign-out across tabs and opens the downloaded workbook. To test a different local port, set `DASHBOARD_URL` to the local app origin.
 - From backend-ai run `../.venv/bin/python -m unittest -v`. Set TEST_DATABASE_URL to an isolated PostgreSQL SQLAlchemy URL to exercise PostgreSQL instead of test.db. Set REDIS_URL to enable the real cache test. These tests create records. Never target a production database.
 - The Java smoke harness is in runner-sdk-java/src/test/java/com/healtest/Smoke.java. Run its main method with the SDK and its Maven dependencies on the test classpath. It supplies a simulated WebDriver and a local HTTP endpoint. A real Selenium project should provide its own logging implementation.
 - See [verification](../VERIFICATION.md) for coverage, external dependencies and remaining deployment checks.

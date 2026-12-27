@@ -2,6 +2,8 @@ import io, os, time, base64
 
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import JSONResponse
+from stripe import StripeError
 from openpyxl import Workbook
 from openpyxl.drawing.image import Image
 from openpyxl.styles import Font, PatternFill
@@ -14,6 +16,16 @@ from accounts import db, runs, owner, auth, router, profile, meter
 app = FastAPI()
 app.middleware("http")(auth)
 app.include_router(router)
+
+
+@app.exception_handler(StripeError)
+async def stripe_failure(request, exc):
+    return JSONResponse(
+        {
+            "detail": "Could not confirm billing with Stripe. Please retry or contact the workspace administrator."
+        },
+        status_code=502,
+    )
 
 
 def scoped():
@@ -111,7 +123,9 @@ def history():
     with db.connect() as c:
         return dict(
             account=profile(c),
-            ai=bool(os.getenv("OPENAI_API_KEY")),
+            ai=bool(
+                os.getenv("OPENAI_API_KEY") and os.getenv("STAGING_HOSTS", "").strip()
+            ),
             demo=DEMO,
             runs=[
                 dict(
@@ -232,13 +246,17 @@ def report(id: int):
             "Error",
         ]
     )
-    for s, l in zip(d["steps"], d["logs"]):
+    for index, l in enumerate(d["logs"]):
+        # A page may time out before the next step can be planned.
+        original = (
+            d["steps"][index]["base"]["selector"] if index < len(d["steps"]) else ""
+        )
         b.append(
             [
                 l["stage"],
                 l["page"],
                 l["action"],
-                s["base"]["selector"],
+                original,
                 l["selector"],
                 l["status"],
                 l.get("error"),

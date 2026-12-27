@@ -74,11 +74,18 @@ def check():
                 page.get_by_text("Reset sample repairs").click()
                 expect(page.locator(".review")).to_have_count(2)
                 page.get_by_text("Overview", exact=True).first.click()
-                page.set_viewport_size({"width": 842, "height": 732})
+                for width in [320, 360, 375, 390, 480, 768, 842, 900, 1024, 1280, 842]:
+                    page.set_viewport_size({"width": width, "height": 732})
+                    assert (
+                        page.evaluate("document.documentElement.scrollWidth") <= width
+                    ), width
                 page.locator(".range select").select_option("30")
                 page.get_by_text("Checkout flow", exact=True).click()
                 dialog = page.get_by_role("dialog")
                 expect(dialog.locator("li")).to_have_count(5)
+                for key in ("Tab", "Tab", "Shift+Tab", "Shift+Tab"):
+                    page.keyboard.press(key)
+                    assert dialog.evaluate("el => el.contains(document.activeElement)")
                 expect(dialog).to_contain_text("Verify the order confirmation")
                 expect(dialog).not_to_contain_text("Setup guide")
                 if os.getenv("CAPTURE_PREVIEW"):

@@ -244,10 +244,19 @@ function Chart({ values, labels }: { values: number[]; labels: string[] }) {
       {values.map((v, i) => (
         <div
           key={i}
-          className="point"
+          className={
+            i === 0
+              ? "point first"
+              : i === values.length - 1
+                ? "point last"
+                : "point"
+          }
           style={{
             left: (i * 100) / (values.length - 1) + "%",
-            width: 100 / (values.length - 1) + "%",
+            width:
+              (i === 0 || i === values.length - 1 ? 50 : 100) /
+                (values.length - 1) +
+              "%",
           }}
           onMouseEnter={() => set(i)}
         >
@@ -293,14 +302,21 @@ export default function Page() {
     });
     if (res.status === 401) {
       M("Unlock workspace");
-      if (path === "runs") {
-        user(null);
-        A([]);
-        S(null);
-        return null;
-      }
+      user(null);
+      A([]);
+      S(null);
+      AI(false);
+      D(true);
+      register(false);
+      Q("");
+      setTarget(url);
+      if (path === "runs" && !account) return null;
     }
-    const data = await res.json();
+    const data = await res.json().catch(() => {
+      throw Error(
+        "The server returned an unexpected response. Check the API connection and retry.",
+      );
+    });
     if (!res.ok)
       throw Error(
         typeof data.detail == "string" ? data.detail : "Check your input.",
@@ -320,35 +336,79 @@ export default function Page() {
   }
   async function load(first = false, token?: string) {
     let data = await api("runs", null, token);
-    if (!data) return;
+    if (!data) return false;
     A(data.runs);
     AI(data.ai);
     user(data.account);
     if (first) D(!data.runs.length);
+    return true;
+  }
+  async function refreshPlan() {
+    user(await api("billing/refresh", {}));
+  }
+  function notifyTabs() {
+    if (!("BroadcastChannel" in window)) return;
+    const channel = new BroadcastChannel("healtest-session");
+    channel.postMessage("changed");
+    channel.close();
   }
   useEffect(() => {
     H(Date.now());
     E(samples());
-    if (location.search.includes("billing=")) {
+    const billing = new URLSearchParams(location.search).get("billing");
+    if (!pagesDemo && billing) {
       T(5);
       history.replaceState(null, "", location.pathname);
     }
-    if (!pagesDemo) attempt(() => load(true));
-    let id = setInterval(() => H(Date.now()), 30000);
-    return () => clearInterval(id);
+    const channel =
+      !pagesDemo && "BroadcastChannel" in window
+        ? new BroadcastChannel("healtest-session")
+        : null;
+    if (channel) channel.onmessage = () => location.reload();
+    if (!pagesDemo)
+      attempt(async () => {
+        if ((await load(true)) && billing === "return") await refreshPlan();
+      });
+    const id = setInterval(() => H(Date.now()), 30000);
+    return () => {
+      clearInterval(id);
+      channel?.close();
+    };
   }, []);
   useEffect(() => {
     if (!modal) return;
     const previous = document.activeElement;
+    const dialog = document.querySelector<HTMLElement>(".dialog")!;
     const close = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        const controls = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            "button:enabled, input:enabled, select:enabled, textarea:enabled, a[href], summary",
+          ),
+        ).filter((el) => el.getClientRects().length);
+        const first = controls[0],
+          last = controls[controls.length - 1];
+        if (
+          !first ||
+          !dialog.contains(document.activeElement) ||
+          (event.shiftKey
+            ? document.activeElement === first
+            : document.activeElement === last)
+        ) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
       if (event.key === "Escape" && modal !== "Unlock workspace" && !busy) {
         M("");
         err("");
       }
     };
     document.addEventListener("keydown", close);
-    document
-      .querySelector<HTMLButtonElement>(".dialog button[aria-label=Close]")
+    dialog
+      .querySelector<HTMLElement>(
+        'button[aria-label="Close"], input[name=email]',
+      )
       ?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("keydown", close);
@@ -433,7 +493,12 @@ export default function Page() {
         E(
           example.map((r) =>
             r.id == id
-              ? { ...r, changes: r.changes.map((f) => ({ ...f, state })) }
+              ? {
+                  ...r,
+                  changes: r.changes.map((f, index) =>
+                    index === j ? { ...f, state } : f,
+                  ),
+                }
               : r,
           ),
         );
@@ -568,7 +633,7 @@ export default function Page() {
   );
   return (
     <div className={menu ? "expanded" : ""}>
-      <aside>
+      <aside inert={!!modal}>
         <div className="brand">
           <span>
             <Activity size={24} strokeWidth={2.7} />
@@ -619,7 +684,7 @@ export default function Page() {
           <Settings />
         </button>
       </aside>
-      <main>
+      <main inert={!!modal}>
         <header>
           <button aria-label="Toggle navigation" onClick={() => U(!menu)}>
             <PanelLeft />
@@ -833,6 +898,7 @@ export default function Page() {
                           <button
                             key={s}
                             className={i ? "outline" : "primary"}
+                            disabled={busy}
                             onClick={() => review(r.id, j, s)}
                           >
                             {i ? "Reject" : "Approve"}
@@ -905,7 +971,16 @@ export default function Page() {
                           )}
                         <button
                           className="outline"
-                          onClick={() => attempt(async () => load())}
+                          disabled={busy}
+                          onClick={() =>
+                            attempt(
+                              account.billing
+                                ? refreshPlan
+                                : async () => {
+                                    await load();
+                                  },
+                            )
+                          }
                         >
                           Refresh plan
                         </button>
@@ -914,6 +989,7 @@ export default function Page() {
                           onClick={() =>
                             attempt(async () => {
                               await api("auth/logout", {});
+                              notifyTabs();
                               location.replace("/");
                             })
                           }
@@ -1049,7 +1125,12 @@ export default function Page() {
                   let data = Object.fromEntries(new FormData(e.currentTarget));
                   attempt(async () => {
                     await api(signup ? "auth/register" : "auth/login", data);
-                    await load(true);
+                    if (!(await load(true)))
+                      throw Error(
+                        "Session unavailable. Enable cookies and sign in again.",
+                      );
+                    notifyTabs();
+                    register(false);
                     M("");
                   });
                 }}
@@ -1191,7 +1272,9 @@ export default function Page() {
                         src={"data:image/png;base64," + selected.image}
                       />
                     )}
-                    {selected.changes.length > 0 && (
+                    {selected.changes.some(
+                      (change: Fix) => change.state === "Pending",
+                    ) && (
                       <button className="link" onClick={() => go(3)}>
                         Review healing queue <ArrowRight />
                       </button>

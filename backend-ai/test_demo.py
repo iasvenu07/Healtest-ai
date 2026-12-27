@@ -108,6 +108,33 @@ class Billing(unittest.TestCase):
                 402,
             )
             self.assertEqual(c.post("/billing/session/checkout").status_code, 200)
+            subs.return_value = {
+                "data": [
+                    {
+                        "items": {"data": [{"price": {"id": "price_test"}}]},
+                        "status": "trialing",
+                    }
+                ]
+            }
+            self.assertTrue(c.post("/billing/refresh").json()["pro"])
+            subs.assert_called_with(customer=cid, status="all", limit=100)
+            subs.reset_mock()
+            self.assertFalse(
+                other.post("/billing/refresh", json={"customer": cid}).json()["pro"]
+            )
+            subs.assert_not_called()
+            self.assertEqual(TestClient(app).post("/billing/refresh").status_code, 401)
+            with patch.object(
+                accounts.stripe.Subscription,
+                "list",
+                side_effect=accounts.stripe.StripeError("provider failure"),
+            ):
+                failure = c.post("/billing/refresh")
+                self.assertEqual(failure.status_code, 502)
+                self.assertNotIn("provider failure", failure.text)
+                self.assertTrue(c.get("/runs").json()["account"]["pro"])
+            subs.return_value = {"data": []}
+            self.assertFalse(c.post("/billing/refresh").json()["pro"])
             payload = json.dumps(
                 {
                     "id": "evt_test",
@@ -148,6 +175,37 @@ class Billing(unittest.TestCase):
 
 
 class Regression(unittest.TestCase):
+    def test_missing_navigation_is_reported_and_can_be_retried(self):
+        from engine import shop
+
+        c = customer()
+        broken = shop(False)
+        # The first field changes the page but Sign in never opens the catalog.
+        broken[DEMO] = (
+            broken[DEMO]
+            .replace(
+                '<input id="email"',
+                """<input oninput="document.querySelector('h3').innerText='Ready'" id="email" """,
+            )
+            .replace("(location.href='/catalog')", "''")
+        )
+        with patch("engine.shop", return_value=broken):
+            response = c.post(
+                "/generate-suite", json=dict(name="Stuck", url=DEMO, story=FLOW)
+            )
+        self.assertEqual(response.status_code, 200)
+        run_id = response.json()
+        result = c.get(f"/runs/{run_id}").json()
+        self.assertEqual(result["status"], "Failed")
+        self.assertEqual(result["logs"][-1]["stage"], 2)
+        self.assertEqual(result["logs"][-1]["action"], "wait for page")
+        self.assertIn("Incomplete baseline", result["code"])
+        workbook = load_workbook(io.BytesIO(c.get(f"/reports/{run_id}").content))
+        self.assertEqual(workbook["Step details"]["F5"].value, "Failed")
+        self.assertIn("Stage 2", workbook["Step details"]["G5"].value)
+        retry = c.post(f"/replay/{run_id}").json()
+        self.assertEqual(c.get(f"/runs/{retry}").json()["status"], "Passed")
+
     def test_interrupted_baseline_and_screenshot(self):
         from engine import shop
 

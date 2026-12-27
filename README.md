@@ -92,7 +92,7 @@ cd backend-ai
 
 Use a disposable test database. Set `TEST_DATABASE_URL` to run against PostgreSQL and `REDIS_URL` for the real cache test. Run `.venv/bin/python tests/browser.py` from the root against the running local application. The browser test creates synthetic records.
 
-Nine backend tests passed with PostgreSQL and Redis. The Next.js application build, static Pages export and browser checks also passed locally. OpenAI and Stripe calls were simulated. See [verification evidence and limits](VERIFICATION.md) for the precise scope.
+The backend suite covers customer isolation, billing synchronization, interrupted navigation and replay. The browser checks exercise the server application and the Pages preview separately. Automated tests simulate OpenAI and Stripe responses. See [verification evidence and limits](VERIFICATION.md) for the precise scope.
 
 ## Current boundaries
 

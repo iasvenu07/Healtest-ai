@@ -855,3 +855,29 @@ body:has(.overlay) {
     min-width: 0;
   }
 }
+
+/* Keep the first and last hit areas inside the chart at tablet widths. */
+.point.first {
+  transform: none;
+}
+.point.last {
+  transform: translateX(-100%);
+}
+.point.first > * {
+  left: 0;
+}
+.point.last > * {
+  left: 100%;
+}
+.point.first b {
+  transform: none;
+}
+.point.last b {
+  transform: translateX(-100%);
+}
+.dialog h3,
+.dialog code,
+.review h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

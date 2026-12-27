@@ -213,11 +213,31 @@ def sync_customer(c, customer):
         for s in subs["data"]
         if any(i["price"]["id"] == price for i in s["items"]["data"])
     ]
+    # Prefer existing subscriptions over canceled history, even if a later
+    # checkout expired. Customers in recovery should go to the portal.
     status = next(
-        (s for s in statuses if s in paid), statuses[0] if statuses else "free"
+        (
+            state
+            for state in (*paid, "past_due", "unpaid", "incomplete", "paused")
+            if state in statuses
+        ),
+        statuses[0] if statuses else "free",
     )
     c.execute(users.update().where(users.c.customer == customer).values(status=status))
     return status
+
+
+@router.post("/billing/refresh")
+def refresh_plan():
+    # Always use the signed-in account's stored Stripe ID. Never accept a
+    # customer identifier, price or plan from the browser's return URL.
+    with db.begin() as c:
+        customer = c.scalar(
+            select(users.c.customer).where(users.c.id == owner.get()).with_for_update()
+        )
+        if enabled and customer:
+            sync_customer(c, customer)
+        return profile(c)
 
 
 @router.post("/billing/session/{action}")

@@ -40,6 +40,8 @@ Scores are heuristic similarity values, not calibrated probabilities. Approval u
 
 `customers` stores password hashes, Stripe customer references and monthly usage. `sessions` stores hashed session tokens and expiry times. `customer_runs` stores owned execution data as JSON. Authenticated endpoints scope access to the session owner. Model credentials and staging hosts are operator configuration shared by accounts. There is no shared team workspace.
 
+The signed-in dashboard calls `POST /api/billing/refresh` after a successful Stripe Checkout return or a manual plan refresh. FastAPI resolves the customer from the session and asks Stripe for the subscription status. Webhooks use the same price and status checks. Only active or trialing subscriptions on the configured price unlock Pro. A failed lookup leaves the previous status intact.
+
 The browser and API run synchronously in this MVP. A production worker queue, enforced network egress, retention policies and migration tooling are future work. Reports may include test inputs and screenshots, so use synthetic staging data.
 
 ## Hosting
