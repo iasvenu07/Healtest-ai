@@ -1,0 +1,52 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend-ai/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Run backend checks
+        working-directory: backend-ai
+        env:
+          REDIS_URL: redis://localhost:6379
+        run: |
+          export CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python -m unittest -v
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend-dashboard/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: frontend-dashboard
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B package dependency:build-classpath -Dmdep.outputFile=target/classpath
+        working-directory: runner-sdk-java
+      - run: java -cp "target/test-classes:target/classes:$(cat target/classpath)" com.healtest.Smoke
+        working-directory: runner-sdk-java

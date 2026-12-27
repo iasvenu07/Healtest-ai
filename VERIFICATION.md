@@ -1,0 +1,24 @@
+# HealTest AI verification
+
+The local dashboard and FastAPI documentation endpoint returned HTTP 200 after restart. The running application uses SQLite. The test PostgreSQL and Redis instances were stopped.
+
+## Passed
+
+- Next.js production build, TypeScript, Python dependency checks, shell syntax and Docker Compose configuration.
+- Chromium dashboard registration, sign-out and sign-in, four-page checkout fixture, replay, repair approval, saved run history, search, a 390-pixel overview width check and a downloaded workbook reopened with openpyxl.
+- Backend tests against SQLite and the full nine-test suite against PostgreSQL 16.2 with Redis 7. Coverage includes cross-account access denial, invitation enforcement, session revocation, ambiguous matches, cache hits and outages, interrupted execution, screenshots embedded in reports, replay through the final assertion and execution of exported Python.
+- Java 17 compilation, retry against a simulated WebDriver and HTTP healing response, and Apache POI workbook readback. The isolated Java harness logged a missing Log4j provider warning. The smoke harness used downloaded jars directly.
+
+## Pages preview
+
+The static Next.js build passed locally with the project path `/healtest-ai/`. Chromium loaded the sample dashboard, approved and rejected example changes, reset the queue and opened the setup guide. At 390 pixels wide, the overview fit the viewport. No backend requests or failed assets were observed in that flow. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
+
+## Corrections
+
+Failed generated baselines now regenerate before retry so a partial scenario cannot silently pass. Redis connection failures fall back to matching. The dashboard API proxy timeout is five minutes to accommodate longer workflows. Direct Python dependency versions match the verified environment.
+
+## Boundaries
+
+OpenAI structured responses and Stripe provider calls were simulated. Stripe signature validation used a locally signed event. No live model calls, real staging site, payment, renewal, or actual Java Selenium browser session was verified. Maven packaging was not verified. The complete Docker stack was not started because the PostgreSQL image exceeded available storage during extraction. A separate PostgreSQL runtime and a real Redis container were used instead.
+
+Before deployment, verify with approved staging data, Stripe test mode and a real WebDriver, build the full Compose stack on a larger host, and address the operational safeguards in README.md. The browser tests create synthetic local QA accounts. The source archive excludes databases, tokens and local configuration.
