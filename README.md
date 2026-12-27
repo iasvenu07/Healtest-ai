@@ -20,7 +20,9 @@ Frontend changes often break selectors in otherwise valid UI tests. QA teams spe
 
 ## Try the demo
 
-The GitHub Pages site is an interactive preview with sample data. Explore charts, search runs and review sample repairs. Pages cannot run Python, Chromium, PostgreSQL or Redis. Accounts, billing, AI generation and real test execution require the full application below.
+Open the [interactive preview](https://iasvenu07.github.io/Healtest-ai/) without signing in. Select **Checkout flow** to inspect [five steps and their timings](docs/run-details.png), **Cart management** to see a failed assertion, or **User authentication** to review a proposed repair. Use **Download Excel** in any run or visit **Reports** for all eight workbooks.
+
+GitHub Pages serves sample data. Review decisions reset on refresh, and reports preserve the original sample results. Accounts, billing, AI generation and real test execution require the full application below.
 
 ![HealTest AI dashboard showing illustrative run trends and the repair queue](docs/dashboard.png)
 

@@ -12,7 +12,7 @@ npx --yes gh-pages@6.3.0 --dist frontend-dashboard/out --branch gh-pages --nojek
 
 For automatic deployment instead, change the Pages source to **GitHub Actions**, create the repository variable `PAGES_USE_ACTIONS` with the value `true`, and run **Actions → Pages → Run workflow**. Subsequent pushes to `main` then deploy through Actions.
 
-No backend secrets belong in Pages settings or JavaScript. The preview remains independent of customer databases. Its sample repair decisions reset on reload.
+No backend secrets belong in Pages settings or JavaScript. The preview remains independent of customer databases. Its sample repair decisions reset on reload. The eight Excel downloads are static files under `frontend-dashboard/public/samples/`. After changing `frontend-dashboard/app/samples.json`, run `.venv/bin/python scripts/sample_reports.py` and commit the updated workbooks before rebuilding.
 
 ## Check the preview locally
 
@@ -22,6 +22,8 @@ From the project root with the dependencies installed, run the commands below. T
 NEXT_PUBLIC_PAGES_DEMO=true PAGES_BASE_PATH=/Healtest-ai npm --prefix frontend-dashboard run build
 .venv/bin/python tests/pages.py
 ```
+
+To check the deployed site with the same browser test, set `PAGES_URL=https://iasvenu07.github.io/Healtest-ai/` when running `.venv/bin/python tests/pages.py`.
 
 To start the server dashboard after exporting the preview, run the ordinary dashboard build again without these two variables. A fork with a different repository name should also update the project links and test path.
 

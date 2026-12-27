@@ -11,9 +11,9 @@ The local dashboard and FastAPI documentation endpoint returned HTTP 200 after r
 
 ## Pages preview
 
-The static Next.js build passed locally with the project path `/Healtest-ai/`. Chromium loaded the sample dashboard, approved and rejected example changes, reset the queue and opened the setup guide. At 390 pixels wide, the overview fit the viewport. No backend requests or failed assets were observed in that flow. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
+The static Next.js build passed locally with the project path `/Healtest-ai/`. Signed-out Chromium approved and rejected example changes and reset the queue. At 842 × 732 it displayed the five checkout steps, the cart assertion failure and the login repair. The test reopened all eight Excel downloads with openpyxl and checked suite names, results and durations. At 390 pixels wide the dialog and page fit the viewport. The browser stayed on the dashboard with no third-party or backend requests. See [the browser check](tests/pages.py) and [deployment steps](docs/DEPLOYMENT.md).
 
-The [published site](https://iasvenu07.github.io/Healtest-ai/) returned HTTP 200. Its HTML and eight referenced JavaScript and CSS assets matched the tested export byte for byte. GitHub Pages serves the root of the `gh-pages` branch.
+The [published site](https://iasvenu07.github.io/Healtest-ai/) returned HTTP 200. GitHub Pages serves the root of the `gh-pages` branch.
 
 ## GitHub checks
 

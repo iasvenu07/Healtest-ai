@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import examples from "./samples.json";
 import {
   Activity,
   LayoutDashboard,
@@ -63,48 +64,98 @@ const icons = [
   Settings,
   BookOpen,
 ];
-const names = [
-  "Checkout flow",
-  "User authentication",
-  "Product search",
-  "Cart management",
-  "Payment processing",
-  "Profile settings",
-  "Order history",
-  "Account registration",
-];
-const statuses = [
-  "Passed",
-  "Healed",
-  "Passed",
-  "Failed",
-  "Passed",
-  "Healed",
-  "Passed",
-  "Passed",
-];
+const names = examples.map((run) => run.name);
 const colors = ["#6554ee", "#12ab83", "#9361eb", "#ed9051"];
 const day = 86400000;
 function samples(): Run[] {
-  return names.map((name, i) => ({
-    id: 1284 - i,
-    name,
-    status: statuses[i],
+  const now = Date.now();
+  return examples.map((run) => ({
+    ...run,
     url: "https://shop.example.com",
-    duration: [142, 78, 45, 194, 128, 69, 98, 41][i],
-    date: Date.now() - 60000 * [2, 8, 16, 32, 45, 65, 87, 110][i],
-    changes:
-      statuses[i] == "Healed"
-        ? [
-            {
-              old: i == 1 ? "#login-btn" : "#save",
-              selector: i == 1 ? "#sign-in" : "#save-profile",
-              state: "Pending",
-              confidence: 0.94,
-            },
-          ]
-        : [],
+    date: now - run.minutesAgo * 60000,
   }));
+}
+function SampleDownload({
+  id,
+  compact = false,
+}: {
+  id: number;
+  compact?: boolean;
+}) {
+  return (
+    <a
+      href={`./samples/healtest-sample-${id}.xlsx`}
+      download
+      className={compact ? "link" : "primary"}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <Download />
+      {compact ? "Excel" : "Download Excel"}
+    </a>
+  );
+}
+function SampleDetails({ run, review }: { run: Run; review: () => void }) {
+  const data = examples.find((item) => item.id === run.id)!;
+  const repair = run.changes[0];
+  return (
+    <div className="sample-details">
+      <div className="row">
+        <strong>Step results</strong>
+        <small>Sample run · {data.steps.length} steps</small>
+      </div>
+      <ol>
+        {data.steps.map((step, index) => {
+          const Icon =
+            step.status === "Failed"
+              ? CircleX
+              : step.status === "Healed"
+                ? WandSparkles
+                : CheckCircle2;
+          return (
+            <li key={index}>
+              <span
+                className={"step-icon " + step.status}
+                aria-label={step.status}
+                title={step.status}
+              >
+                <Icon />
+              </span>
+              <div>
+                {step.label}
+                <code>{step.selector}</code>
+              </div>
+              <small>{fmt(step.duration)}</small>
+            </li>
+          );
+        })}
+      </ol>
+      {data.failure && (
+        <div className="failure-note">
+          <strong>Assertion failed</strong>
+          <p>{data.failure}</p>
+        </div>
+      )}
+      {repair && (
+        <div className="repair-note">
+          <strong>
+            Locator repaired · {Math.round(repair.confidence * 100)}% confidence
+          </strong>
+          <p>
+            <code>{repair.old}</code> → <code>{repair.selector}</code>
+          </p>
+          <p>Review status · {repair.state}</p>
+        </div>
+      )}
+      <div className="actions">
+        <SampleDownload id={data.id} />
+        {repair?.state === "Pending" && (
+          <button className="outline" onClick={review}>
+            Review repair <ArrowRight />
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 function fmt(n: number) {
   return n >= 60
@@ -286,7 +337,27 @@ export default function Page() {
     let id = setInterval(() => H(Date.now()), 30000);
     return () => clearInterval(id);
   }, []);
+  useEffect(() => {
+    if (!modal) return;
+    const previous = document.activeElement;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && modal !== "Unlock workspace" && !busy) {
+        M("");
+        err("");
+      }
+    };
+    document.addEventListener("keydown", close);
+    document
+      .querySelector<HTMLButtonElement>(".dialog button[aria-label=Close]")
+      ?.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener("keydown", close);
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
+    };
+  }, [modal, busy]);
   function go(i: number) {
+    window.scrollTo(0, 0);
     T(i);
     Q("");
     M("");
@@ -372,26 +443,31 @@ export default function Page() {
       }
     });
   }
-  const create = (
+  const create = pagesDemo ? (
+    tab === 4 ? (
+      <button className="primary" onClick={() => go(2)}>
+        <Play />
+        View test runs
+      </button>
+    ) : (
+      <button className="primary" onClick={() => go(4)}>
+        <FileChartColumn />
+        View reports
+      </button>
+    )
+  ) : (
     <button
       className="primary"
       onClick={() => {
         setTarget(url);
-        M(pagesDemo ? "Run the full application" : "New test suite");
+        M("New test suite");
       }}
     >
-      {pagesDemo ? (
-        <>
-          <BookOpen size={18} />
-          Setup guide
-        </>
-      ) : (
-        <>
-          <Plus size={18} />
-          New test suite
-        </>
-      )}
+      <Plus size={18} /> New test suite
     </button>
+  );
+  const filtered = (tab == 1 ? suites : tab ? runs : runs.slice(0, 5)).filter(
+    (r) => r.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const table = (
     <section className="run-table">
@@ -429,54 +505,62 @@ export default function Page() {
             </tr>
           </thead>
           <tbody>
-            {(tab == 1 ? suites : tab ? runs : runs.slice(0, 5))
-              .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()))
-              .map((r, i) => (
-                <tr key={r.id} onClick={() => open(r)}>
-                  <td>
-                    <button>
-                      <span
-                        className={"tile t" + (names.indexOf(r.name) + 1 || 1)}
-                      >
-                        <FlaskConical />
-                      </span>
-                      {r.name}
-                    </button>
-                  </td>
-                  <td>
-                    <span className={"pill " + r.status}>
-                      {r.status == "Passed" ? (
-                        <CheckCircle2 />
-                      ) : r.status == "Failed" ? (
-                        <CircleX />
-                      ) : (
-                        <WandSparkles />
-                      )}
-                      {r.status}
+            {filtered.map((r, i) => (
+              <tr key={r.id} onClick={() => open(r)}>
+                <td>
+                  <button>
+                    <span
+                      className={"tile t" + (names.indexOf(r.name) + 1 || 1)}
+                    >
+                      <FlaskConical />
                     </span>
-                  </td>
-                  <td>{fmt(r.duration)}</td>
-                  <td>{ago(r.date)}</td>
-                  <td>
-                    {tab == 4 && !demo ? (
-                      <a
-                        href={"/api/reports/" + r.id}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Download /> Excel
-                      </a>
+                    {r.name}
+                  </button>
+                </td>
+                <td>
+                  <span className={"pill " + r.status}>
+                    {r.status == "Passed" ? (
+                      <CheckCircle2 />
+                    ) : r.status == "Failed" ? (
+                      <CircleX />
                     ) : (
-                      "#" + r.id
+                      <WandSparkles />
                     )}
-                  </td>
-                  <td>
-                    <ChevronRight />
-                  </td>
-                </tr>
-              ))}
+                    {r.status}
+                  </span>
+                </td>
+                <td>{fmt(r.duration)}</td>
+                <td>{ago(r.date)}</td>
+                <td>
+                  {tab == 4 && demo ? (
+                    <SampleDownload id={r.id} compact />
+                  ) : tab == 4 ? (
+                    <a
+                      href={"/api/reports/" + r.id}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Download /> Excel
+                    </a>
+                  ) : (
+                    "#" + r.id
+                  )}
+                </td>
+                <td>
+                  <ChevronRight />
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
+      {!!runs.length && !filtered.length && (
+        <div className="pad row">
+          No matching suites.
+          <button className="link" onClick={() => Q("")}>
+            Clear search
+          </button>
+        </div>
+      )}
       {!runs.length && (
         <p className="pad">Create your first suite to see results here.</p>
       )}
@@ -493,9 +577,7 @@ export default function Page() {
         </div>
         <button
           className="workspace"
-          onClick={() =>
-            M(pagesDemo ? "Run the full application" : "Workspace")
-          }
+          onClick={() => (pagesDemo ? go(5) : M("Workspace"))}
         >
           <span>
             <Boxes />
@@ -561,18 +643,14 @@ export default function Page() {
               <div>
                 <strong>Interactive preview</strong>
                 <p>
-                  Explore sample results and approve example repairs. Real test
-                  execution, accounts and billing are available in the full
-                  application.
+                  Explore eight sample runs, review locator repairs and download
+                  Excel reports. Live tests require the server application.
                 </p>
               </div>
-              <a
-                href="https://github.com/iasvenu07/Healtest-ai#quick-start"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Set up HealTest ↗
-              </a>
+              <button className="link" onClick={() => go(tab === 6 ? 3 : 6)}>
+                {tab === 6 ? "Healing queue" : "Quick guide"}
+                <ArrowRight />
+              </button>
             </div>
           )}
           <div className="row heading">
@@ -582,10 +660,14 @@ export default function Page() {
                 {
                   [
                     "Monitor your test runs and self-healing activity.",
-                    "Open a suite to review its latest run or run it again.",
+                    demo
+                      ? "Open a suite to inspect its sample results."
+                      : "Open a suite to review its latest run or run it again.",
                     "Inspect execution history and individual test steps.",
                     "Review suggested locator changes before saving them.",
-                    "Open a run to inspect its results. Live runs include Excel exports.",
+                    demo
+                      ? "Inspect each sample run or download its Excel workbook."
+                      : "Open a run to inspect its results or download an Excel workbook.",
                     "Manage your workspace and execution options.",
                     "Try a self-healing test in a few steps.",
                   ][tab]
@@ -856,9 +938,7 @@ export default function Page() {
                   </p>
                   <button
                     className="outline"
-                    onClick={() =>
-                      M(pagesDemo ? "Run the full application" : "Workspace")
-                    }
+                    onClick={() => (pagesDemo ? go(5) : M("Workspace"))}
                   >
                     Switch workspace
                   </button>
@@ -877,8 +957,9 @@ export default function Page() {
                     the queue or reject it to keep the original selector.
                   </p>
                   <p>
-                    Sample decisions reset on refresh. For real Chromium runs
-                    and Excel exports, open the setup guide.
+                    Open Test runs to inspect each step, then choose Download
+                    Excel. The sample reports show the original execution
+                    results. Review decisions reset when you refresh.
                   </p>
                   <button className="outline" onClick={() => go(3)}>
                     Open healing queue
@@ -906,8 +987,25 @@ export default function Page() {
         </article>
       </main>
       {modal && (
-        <div className="overlay">
-          <section className="dialog">
+        <div
+          className="overlay"
+          onClick={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              modal !== "Unlock workspace" &&
+              !busy
+            ) {
+              M("");
+              err("");
+            }
+          }}
+        >
+          <section
+            className="dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={modal}
+          >
             <div className="row">
               <h2>
                 {modal == "Unlock workspace"
@@ -929,23 +1027,6 @@ export default function Page() {
                 </button>
               )}
             </div>
-            {modal == "Run the full application" && (
-              <>
-                <p>
-                  This GitHub Pages preview uses sample data. Run the full
-                  application to generate tests, execute Chromium, save reports
-                  and manage your account.
-                </p>
-                <a
-                  className="primary"
-                  href="https://github.com/iasvenu07/Healtest-ai#quick-start"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open setup guide ↗
-                </a>
-              </>
-            )}
             {modal == "Workspace" &&
               [true, false].map((v) => (
                 <button
@@ -1092,13 +1173,7 @@ export default function Page() {
                   {new Date(selected.date).toLocaleString()}
                 </p>
                 {selected.sample ? (
-                  <>
-                    <p>
-                      Sample run. Create a suite to run a real browser test and
-                      export a report.
-                    </p>
-                    {create}
-                  </>
+                  <SampleDetails run={selected} review={() => go(3)} />
                 ) : (
                   <>
                     {selected.logs.map((l: any, i: number) => (

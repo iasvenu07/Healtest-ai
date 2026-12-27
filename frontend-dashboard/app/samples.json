@@ -1,0 +1,290 @@
+[
+  {
+    "name": "Checkout flow",
+    "minutesAgo": 2,
+    "steps": [
+      {
+        "label": "Sign in to the store",
+        "selector": "#sign-in",
+        "duration": 18,
+        "status": "Passed"
+      },
+      {
+        "label": "Add a product to the cart",
+        "selector": "#add-to-cart",
+        "duration": 29,
+        "status": "Passed"
+      },
+      {
+        "label": "Enter the shipping address",
+        "selector": "#shipping-address",
+        "duration": 36,
+        "status": "Passed"
+      },
+      {
+        "label": "Place the test order",
+        "selector": "#place-order",
+        "duration": 42,
+        "status": "Passed"
+      },
+      {
+        "label": "Verify the order confirmation",
+        "selector": "#order-confirmation",
+        "duration": 17,
+        "status": "Passed"
+      }
+    ],
+    "changes": [],
+    "failure": null,
+    "id": 1284,
+    "status": "Passed",
+    "duration": 142
+  },
+  {
+    "name": "User authentication",
+    "minutesAgo": 8,
+    "steps": [
+      {
+        "label": "Enter the test email",
+        "selector": "#email",
+        "duration": 13,
+        "status": "Passed"
+      },
+      {
+        "label": "Enter the test password",
+        "selector": "#password",
+        "duration": 14,
+        "status": "Passed"
+      },
+      {
+        "label": "Sign in",
+        "selector": "#sign-in",
+        "duration": 39,
+        "status": "Healed"
+      },
+      {
+        "label": "Verify the account page",
+        "selector": "#account",
+        "duration": 12,
+        "status": "Passed"
+      }
+    ],
+    "changes": [
+      {
+        "old": "#login-btn",
+        "selector": "#sign-in",
+        "confidence": 0.94,
+        "state": "Pending"
+      }
+    ],
+    "failure": null,
+    "id": 1283,
+    "status": "Healed",
+    "duration": 78
+  },
+  {
+    "name": "Product search",
+    "minutesAgo": 16,
+    "steps": [
+      {
+        "label": "Search for a product",
+        "selector": "#search",
+        "duration": 10,
+        "status": "Passed"
+      },
+      {
+        "label": "Filter by availability",
+        "selector": "#available",
+        "duration": 19,
+        "status": "Passed"
+      },
+      {
+        "label": "Verify the matching products",
+        "selector": "#results",
+        "duration": 16,
+        "status": "Passed"
+      }
+    ],
+    "changes": [],
+    "failure": null,
+    "id": 1282,
+    "status": "Passed",
+    "duration": 45
+  },
+  {
+    "name": "Cart management",
+    "minutesAgo": 32,
+    "steps": [
+      {
+        "label": "Add two products to the cart",
+        "selector": "#add-to-cart",
+        "duration": 40,
+        "status": "Passed"
+      },
+      {
+        "label": "Open the cart",
+        "selector": "#cart",
+        "duration": 29,
+        "status": "Passed"
+      },
+      {
+        "label": "Remove one product",
+        "selector": "#remove-item",
+        "duration": 65,
+        "status": "Passed"
+      },
+      {
+        "label": "Verify the updated subtotal",
+        "selector": "#subtotal",
+        "duration": 60,
+        "status": "Failed"
+      }
+    ],
+    "changes": [],
+    "failure": "The subtotal stayed at $48.00 after an item was removed. The expected subtotal was $24.00.",
+    "id": 1281,
+    "status": "Failed",
+    "duration": 194
+  },
+  {
+    "name": "Payment processing",
+    "minutesAgo": 45,
+    "steps": [
+      {
+        "label": "Open the payment form",
+        "selector": "#payment",
+        "duration": 26,
+        "status": "Passed"
+      },
+      {
+        "label": "Select a test payment method",
+        "selector": "#test-card",
+        "duration": 32,
+        "status": "Passed"
+      },
+      {
+        "label": "Submit the sandbox payment",
+        "selector": "#pay",
+        "duration": 51,
+        "status": "Passed"
+      },
+      {
+        "label": "Verify the receipt",
+        "selector": "#receipt",
+        "duration": 19,
+        "status": "Passed"
+      }
+    ],
+    "changes": [],
+    "failure": null,
+    "id": 1280,
+    "status": "Passed",
+    "duration": 128
+  },
+  {
+    "name": "Profile settings",
+    "minutesAgo": 65,
+    "steps": [
+      {
+        "label": "Open profile settings",
+        "selector": "#profile",
+        "duration": 10,
+        "status": "Passed"
+      },
+      {
+        "label": "Update the display name",
+        "selector": "#display-name",
+        "duration": 12,
+        "status": "Passed"
+      },
+      {
+        "label": "Save changes",
+        "selector": "#save-profile",
+        "duration": 33,
+        "status": "Healed"
+      },
+      {
+        "label": "Verify the confirmation",
+        "selector": "#saved",
+        "duration": 14,
+        "status": "Passed"
+      }
+    ],
+    "changes": [
+      {
+        "old": "#save",
+        "selector": "#save-profile",
+        "confidence": 0.94,
+        "state": "Pending"
+      }
+    ],
+    "failure": null,
+    "id": 1279,
+    "status": "Healed",
+    "duration": 69
+  },
+  {
+    "name": "Order history",
+    "minutesAgo": 87,
+    "steps": [
+      {
+        "label": "Open past orders",
+        "selector": "#orders",
+        "duration": 23,
+        "status": "Passed"
+      },
+      {
+        "label": "Select the latest order",
+        "selector": "#latest-order",
+        "duration": 38,
+        "status": "Passed"
+      },
+      {
+        "label": "Check the item count",
+        "selector": "#order-items",
+        "duration": 37,
+        "status": "Passed"
+      }
+    ],
+    "changes": [],
+    "failure": null,
+    "id": 1278,
+    "status": "Passed",
+    "duration": 98
+  },
+  {
+    "name": "Account registration",
+    "minutesAgo": 110,
+    "steps": [
+      {
+        "label": "Open registration",
+        "selector": "#register",
+        "duration": 6,
+        "status": "Passed"
+      },
+      {
+        "label": "Enter test account details",
+        "selector": "#registration-form",
+        "duration": 14,
+        "status": "Passed"
+      },
+      {
+        "label": "Create the test account",
+        "selector": "#create-account",
+        "duration": 13,
+        "status": "Passed"
+      },
+      {
+        "label": "Verify the welcome message",
+        "selector": "#welcome",
+        "duration": 8,
+        "status": "Passed"
+      }
+    ],
+    "changes": [],
+    "failure": null,
+    "id": 1277,
+    "status": "Passed",
+    "duration": 41
+  }
+]
